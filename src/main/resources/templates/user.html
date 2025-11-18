@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <title>Bookly - Trang Quản lý Tài khoản</title>
+
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="author" content="">
+    <meta name="keywords" content="">
+    <meta name="description" content="">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-y3qzM..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/admin-product-list.css}">
+    <style>
+        :root{
+            --primary: #F86D72;
+            --accent: #FFB4A2;
+            --muted: #6c757d;
+            --card-bg: #ffffff;
+        }
+        body{
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(180deg, #fff 0%, #f7f7f9 100%);
+            margin:0;
+            min-height:100vh;
+        }
+
+        /* Header */
+        header.site-header{
+            background: linear-gradient(90deg,
+                #343A40 0%, /* Màu xám đậm */
+                #6C757D 15%, /* Chuyển dần sang xám nhạt */
+                #E6E6FA 100%);
+            color: white;
+            padding: 12px 20px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+        header .brand { font-weight:600; letter-spacing: .3px; }
+
+        /* Custom CSS cho nút Giỏ hàng và Đăng xuất (Chữ một dòng) */
+        .button-group-header {
+            gap: 8px; /* Khoảng cách giữa 2 nút */
+        }
+
+        .header-action-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            /* Kích thước mới phù hợp với nội dung 1 dòng */
+            width: auto; /* Chiều rộng tự động co giãn theo nội dung */
+            min-width: 80px; /* Chiều rộng tối thiểu */
+            height: 40px; /* Chiều cao cố định */
+            padding: 0 16px; /* Padding ngang để nút rộng ra */
+
+            /* Thiết kế chung */
+            border-radius: 12px; /* Bo tròn lớn */
+            font-weight: 500;
+            font-size: 14px;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            color: white !important; /* Chữ màu trắng */
+            border: none;
+        }
+
+        /* Áp dụng một màu xanh đồng nhất với độ trong suốt */
+        .header-action-btn.single-color-btn {
+            /* Màu xanh dương nhẹ và trong suốt hơn cho Giỏ hàng */
+            background-color: rgba(59, 113, 202, 0.6);
+        }
+
+        .header-action-btn.primary-color-btn {
+            /* Màu xanh dương đậm hơn và ít trong suốt hơn cho Đăng xuất */
+            background-color: rgba(59, 113, 202, 0.85);
+        }
+
+        /* Hiệu ứng Hover */
+        .header-action-btn:hover {
+            opacity: 1; /* Tăng độ đậm khi hover */
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Layout */
+        .layout {
+            display: flex;
+            gap: 20px;
+            padding: 24px;
+            align-items: stretch;
+        }
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg,var(--primary), #e85a58);
+            color: white;
+            border-radius: 12px;
+            padding: 18px;
+            flex-shrink: 0;
+            height: calc(100vh - 120px);
+            position: sticky;
+            top: 72px;
+            overflow-y: auto;
+        }
+        .sidebar .user-mini {
+            display:flex; gap:12px; align-items:center; margin-bottom: 14px;
+        }
+        .user-avatar {
+            width:56px; height:56px; border-radius:50%;
+            object-fit:cover; border:2px solid rgba(255,255,255,0.6);
+        }
+        .nav-link-dashboard {
+            display:flex; justify-content:space-between; align-items:center;
+            color:white; padding:10px 12px; border-radius:8px; margin-bottom:8px;
+            text-decoration:none;
+        }
+        .nav-link-dashboard:hover {
+            background: rgba(255,255,255);
+            text-decoration:none;
+        }
+        .nav-link-dashboard.active{
+            background: rgba(240, 144, 143);
+        }
+        .main {
+            flex:1;
+            min-height: calc(100vh - 120px);
+            overflow:auto;
+            padding-bottom: 40px;
+        }
+
+        /* Cards */
+        .card-dash {
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(18,38,63,0.04);
+            border: none;
+            background: var(--card-bg);
+        }
+
+        .card-dash .text-muted.small {
+            color: #c7309f !important;
+            font-weight: 900; /* Có thể tăng độ đậm nếu cần */
+        }
+
+        .text-muted.small {
+            color: #c7309f !important;
+            font-weight: 900; /* Có thể tăng độ đậm nếu cần */
+        }
+
+        .text-muted {
+            color: #c7309f !important;
+            font-weight: 600; /* Có thể tăng độ đậm nếu cần */
+        }
+
+        /* Product box equal height */
+        .product-card .card-body { display:flex; flex-direction:column; justify-content:space-between; }
+
+        /* Footer */
+        footer.site-footer{
+            padding: 18px 24px;
+            background: #fafafa;
+            color: var(--muted);
+            border-top: 1px solid #eee;
+            text-align:center;
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            .layout { padding: 12px; flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; top: 0; }
+            .main { min-height: auto; }
+        }
+
+        /* Tùy chỉnh CSS cho Modal (Đã thu nhỏ) */
+        .modal-body {
+            /* Giữ nguyên max-height 70vh để đảm bảo cuộn nếu cần */
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        /* Loại bỏ g-3 nếu bạn muốn thu hẹp khoảng cách giữa các trường trong Modal */
+        /* Tôi sẽ giữ nguyên g-3 trong code HTML vì nó là default gap của Bootstrap */
+    </style>
+</head>
+<body>
+
+<header class="site-header d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+        <a class="navbar-brand" th:href="@{/home}">
+            <img th:src="@{/images/main-logo.png}" class="logo">
+        </a>
+        <span class="text-white-50 small">— Trang quản lý tài khoản</span>
+    </div>
+
+    <div class="d-flex align-items-center button-group-header">
+        <a th:href="@{/user/logout}" class="header-action-btn single-color-btn primary-color-btn">Đăng xuất</a>
+    </div>
+</header>
+
+<div class="layout container-fluid">
+    <aside class="sidebar" aria-label="Sidebar">
+        <div class="user-mini">
+            <img th:src="@{'/user/avatar/' + ${session.loggedInUser.id}}" onerror="this.src='/images/default-avatar.png'" class="user-avatar" alt="avatar"/>
+            <div>
+                <div style="font-weight:600" th:text="${session.loggedInUser.firstName + ' ' + session.loggedInUser.lastName}">User Name</div>
+                <div class="small text-white-50" th:text="${session.loggedInUser.role}">USER</div>
+            </div>
+        </div>
+
+        <div th:if="${session.loggedInUser.role == 'USER'}">
+            <a href="#" data-target="profile" class="nav-link-dashboard active" onclick="switchTab(event)">
+                <div><i class="fa-solid fa-user me-2"></i>Thông tin cá nhân</div>
+            </a>
+            <a href="#" data-target="cart" class="nav-link-dashboard" onclick="switchTab(event)">
+                <div><i class="fa-solid fa-cart-shopping me-2"></i>Giỏ hàng</div>
+            </a>
+            <a href="#" data-target="orders" class="nav-link-dashboard" onclick="switchTab(event)">
+                <div><i class="fa-solid fa-boxes-stacked me-2"></i>Lịch sử mua hàng</div>
+            </a>
+        </div>
+
+        <div th:if="${session.loggedInUser.role == 'ADMIN'}">
+            <a href="#" data-target="profile" class="nav-link-dashboard active" onclick="switchTab(event)">
+                <div><i class="fa-solid fa-user-gear me-2"></i>Thông tin cá nhân</div>
+            </a>
+            <a href="#" data-target="admin-users" class="nav-link-dashboard" onclick="switchTab(event)">
+                <div><i class="fa-solid fa-users me-2"></i>User</div>
+            </a>
+            <a href="#" data-target="admin-categories" class="nav-link-dashboard" onclick="switchTab(event)">
+                <div><i class="fa-solid fa-tags me-2"></i>Thể loại</div>
+            </a>
+            <a href="#" data-target="admin-products" class="nav-link-dashboard" onclick="switchTab(event)">
+                <div><i class="fa-solid fa-book me-2"></i>Sản phẩm</div>
+            </a>
+            <a href="#" data-target="admin-orders" class="nav-link-dashboard" onclick="switchTab(event)">
+                <div><i class="fa-solid fa-truck-fast me-2"></i>Quản lý Đơn hàng</div>
+            </a>
+            <a href="#" data-target="admin-overview" class="nav-link-dashboard " onclick="switchTab(event)">
+                <div><i class="fa-solid fa-gauge-high me-2"></i>Doanh thu</div>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main">
+<!--Thông tin cá nhân USER/ADMIN-->
+        <section id="profile" class="tab-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Thông tin cá nhân</h3>
+            </div>
+            <div class="card card-dash p-4 mb-4">
+                <div class="row g-4">
+                    <div class="col-md-4 text-center">
+                        <img th:src="@{'/user/avatar/' + ${session.loggedInUser.id}}" onerror="this.src='/images/default-avatar.png'"
+                             class="rounded-circle mb-3" style="width:140px;height:140px;object-fit:cover;border:5px solid var(--primary)"/>
+                        <form th:action="@{/user/update}" method="post" enctype="multipart/form-data">
+                            <input type="file" name="imageFile" class="form-control form-control-sm mb-2" accept="image/*"/>
+                            <div class="form-group row">
+                                <label for="lastName" class="col-sm-3 col-form-label">Họ:</label>
+                                <div class="col-sm-9">
+                                    <input type="text" id="lastName" name="lastName" th:value="${session.loggedInUser.lastName}" class="form-control form-control-sm" placeholder="Họ">
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label for="firstName" class="col-sm-3 col-form-label">Tên:</label>
+                                <div class="col-sm-9">
+                                    <input type="text" id="firstName" name="firstName" th:value="${session.loggedInUser.firstName}" class="form-control form-control-sm" placeholder="Tên">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-primary w-100">Cập nhật thông tin</button>
+                        </form>
+                    </div>
+
+                    <div class="col-md-8">
+                        <h5>Chi tiết tài khoản</h5>
+                        <table class="table table-borderless mt-3">
+                            <tr><th class="w-25">Email</th><td th:text="${session.loggedInUser.email}">user@example.com</td></tr>
+                            <tr><th>Vai trò</th><td th:text="${session.loggedInUser.role}">USER</td></tr>
+                            <tr><th>Trạng thái</th><td th:text="${session.loggedInUser.enabled ? 'Đang hoạt động' : 'Bị khóa'}">Đang hoạt động</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+<!--Giỏ hàng USER-->
+        <section id="cart" class="tab-section" style="display:none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Giỏ hàng</h3>
+            </div>
+            <div th:replace="fragments/cart-product :: cartProductList(cartItems=${cartItems}, total=${total})"></div>
+        </section>
+<!--Đơn hàng USER-->
+        <section id="orders" class="tab-section" style="display:none" th:if="${session.loggedInUser.role == 'USER'}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Đơn hàng của tôi</h3>
+            </div>
+            <div th:replace="fragments/order :: orderList(orders=${orders})"></div>
+        </section>
+<!--Tổng quan ADMIN-->
+        <section id="admin-overview" class="tab-section" style="display:none" th:if="${session.loggedInUser.role == 'ADMIN'}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Tổng quan (Admin)</h3>
+            </div>
+
+            <div class="mb-4">
+                <h2 class="mb-4 text-primary"><i class="bi bi-graph-up me-2"></i> Tổng Quan (Admin)</h2>
+                <hr/>
+            </div>
+
+            <!-- Fragment 1: Doanh thu & Biểu đồ -->
+            <div th:replace="fragments/admin-analysis-sell :: analysisSellView(
+                todayRevenue=${todayRevenue},
+                monthRevenue=${monthRevenue},
+                yearRevenue=${yearRevenue},
+                monthlyRevenue=${monthlyRevenue})">
+            </div>
+
+            <!-- Fragment 2: Best Sellers -->
+            <div th:replace="fragments/admin-analysis-book :: analysisBookView(
+                bestSellers=${bestSellers})">
+            </div>
+        </section>
+<!--Quản lý user ADMIN-->
+        <section id="admin-users" class="tab-section" style="display:none" th:if="${session.loggedInUser.role == 'ADMIN'}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Quản lý User</h3>
+            </div>
+
+            <div class="card card-dash p-3 mb-3">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Họ</th>
+                        <th>Tên</th>
+                        <th>Email</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${allUsers}">
+                        <td th:text="${u.id}"></td>
+                        <td th:text="${u.lastName}"></td>
+                        <td th:text="${u.firstName}"></td>
+                        <td th:text="${u.email}"></td>
+
+                        <td>
+                            <form th:action="@{/user/admin/users/role}" method="post" th:id="'form-role-' + ${u.id}">
+                                <input type="hidden" name="userId" th:value="${u.id}">
+                                <select name="role" class="form-select form-select-sm" style="width:100px;">
+                                    <option th:selected="${u.role=='USER'}">USER</option>
+                                    <option th:selected="${u.role=='ADMIN'}">ADMIN</option>
+                                </select>
+                        </td>
+
+                        <td><span class="badge" th:classappend="${u.enabled} ? 'bg-success' : 'bg-danger'" th:text="${u.enabled ? 'Active' : 'Locked'}">Active</span></td>
+
+                        <td>
+                            <div class="d-flex flex-column gap-2" style="min-width: 100px;">
+                                <button type="submit"
+                                        class="btn btn-sm btn-success"
+                                        style="background-color: #6cbf6f; color: white; border: none;">
+                                    <i class="fas fa-save me-1"></i> Lưu
+                                </button>
+                                </form> <a th:href="@{'/user/admin/users/delete/' + ${u.id}}"
+                                           class="btn btn-sm btn-danger"
+                                           style="background-color: #ff8787; color: white; border: none;"
+                                           onclick="return confirm('Bạn có chắc chắn muốn xóa người dùng này?');">
+                                <i class="fas fa-trash me-1"></i> Xóa
+                            </a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+<!--Quản lý sản phẩm ADMIN-->
+        <section id="admin-products" class="tab-section" style="display:none" th:if="${session.loggedInUser.role == 'ADMIN'}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Quản lý Sản phẩm</h3>
+                <button type="button" class="btn btn-danger" onclick="openAddProductModal('/admin/products/add')" style="background-color: #02ab4b; color: white; border: none; max-width: 200px;">
+                    <i class="fa-solid fa-plus me-2"></i>Thêm sản phẩm
+                </button>
+            </div>
+
+            <form th:action="@{/user/profile}" method="get" class="mb-4">
+                <input type="hidden" name="tab" value="admin-products"/>
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-5">
+                        <input type="text"
+                               name="keyword"
+                               class="form-control"
+                               placeholder="Tìm theo Tên hoặc Tác giả..."
+                               th:value="${currentKeyword}" />
+                    </div>
+                    <div class="col-md-4">
+                        <select name="category" class="form-select">
+                            <option value="">-- Tất cả Thể loại --</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat.name}"
+                                    th:selected="${cat.name == currentCategory}"
+                                    th:text="${cat.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit"
+                                class="btn btn-primary w-100"
+                                style="background-color: #e36bb3; color: white; border: none;">
+                            <i class="fa-solid fa-search me-1"></i> Tìm kiếm
+                        </button>
+                        <a th:href="@{/user/profile(tab='admin-products')}"
+                           class="btn btn-outline-secondary"
+                           style="background-color: #e36bb3; color: white; border: none;">
+                           Reset tìm kiếm
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </a>
+                    </div>
+                    <div th:if="${errorMsg}" class="alert alert-danger text-center">
+                        [[${errorMsg}]]
+                    </div>
+                    <div th:if="${totalProductsCount != null}" class="text-end">
+                        <span class="text-muted small" style="color: #012121 !important;">
+                            Hiển thị:
+                            <strong th:text="${totalProductsCount}">0</strong>
+                            sản phẩm
+                        </span>
+                    </div>
+                </div>
+            </form>
+
+            <div th:replace="fragments/admin-product-list :: productList(${allProducts})">
+            </div>
+        </section>
+<!--Quản lý thể loại ADMIN-->
+        <section id="admin-categories" class="tab-section" style="display:none" th:if="${session.loggedInUser.role == 'ADMIN'}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Quản lý Thể loại</h3>
+                <button type="button" class="btn btn-danger" onclick="openAddCategoryModal()" style="background-color: #02ab4b; color: white; border: none; max-width: 200px;">
+                    <i class="fa-solid fa-plus me-2"></i>Thêm Thể loại
+                </button>
+            </div>
+
+            <div th:replace="fragments/admin-categories :: categoryList(${categories})">
+            </div>
+        </section>
+<!--Quản lý đơn hàng ADMIN-->
+        <section id="admin-orders" class="tab-section" style="display:none" th:if="${session.loggedInUser.role == 'ADMIN'}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Quản lý Đơn hàng</h3>
+            </div>
+            <div th:replace="fragments/admin-order-list :: adminOrderList(allOrders=${allOrders})"></div>
+        </section>
+
+        <div id="addProductModalContainer"></div>
+
+        <div id="editProductModalContainer"></div>
+
+        <div id="editOrderModalContainer"></div>
+
+    </main>
+</div>
+
+<footer class="site-footer">
+    © 2025 Bookly — All rights reserved
+</footer>
+<script th:src="@{/js/shop.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<script th:inline="javascript">
+    // =============================
+    // 🧭 CHUYỂN TAB TRONG SIDEBAR
+    // =============================
+    function switchTab(event) {
+        event.preventDefault();
+        const el = event.currentTarget;
+        document.querySelectorAll('.nav-link-dashboard').forEach(a => a.classList.remove('active'));
+        el.classList.add('active');
+        const target = el.dataset.target;
+        document.querySelectorAll('.tab-section').forEach(s => s.style.display = 'none');
+        const section = document.getElementById(target);
+        if (section) section.style.display = 'block';
+        else document.getElementById('profile').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =============================
+    // ⚡ KHÔI PHỤC TAB KHI RELOAD (dựa vào model.activeTab)
+    // =============================
+    (function restoreActiveTab(){
+        const activeTab = /*[[${activeTab}]]*/ '';
+        if(activeTab){
+            const link = document.querySelector(`.nav-link-dashboard[data-target="${activeTab}"]`);
+            if(link){
+                // Bỏ trạng thái active cũ
+                document.querySelectorAll('.nav-link-dashboard').forEach(a => a.classList.remove('active'));
+                link.classList.add('active');
+
+                // Ẩn tất cả section rồi hiển thị tab đúng
+                document.querySelectorAll('.tab-section').forEach(s => s.style.display = 'none');
+                const section = document.getElementById(activeTab);
+                if(section) section.style.display = 'block';
+                window.scrollTo({top:0});
+                return; // ✅ Ngừng tại đây, tránh initDefault chạy lại
+            }
+        }
+        // Nếu không có tab được set → hiển thị tab mặc định
+        initDefault();
+    })();
+
+    // =============================
+    // 🧩 HIỂN THỊ TAB MẶC ĐỊNH
+    // =============================
+    function initDefault(){
+        const first = document.querySelector('.nav-link-dashboard.active');
+        if(first){
+            const tgt = first.dataset.target;
+            document.querySelectorAll('.tab-section').forEach(s=>s.style.display='none');
+            document.getElementById(tgt).style.display='block';
+        } else {
+            document.getElementById('profile').style.display='block';
+        }
+    }
+
+<!--Đơn hàng-->
+    // =============================
+    // 📦 TOGGLE CHI TIẾT ĐƠN HÀNG
+    // =============================
+    function toggleOrderDetails(btn){
+        const card = btn.closest('.card');
+        if(!card) return;
+        const details = card.querySelector('.order-details');
+        if(!details) return;
+        details.style.display = details.style.display === 'block' ? 'none' : 'block';
+    }
+
+    // =============================
+    // ⭐ ADMIN: CẬP NHẬT TRẠNG THÁI (AJAX - KHÔNG RELOAD) ⭐
+    // =============================
+    function updateOrderStatusAjax(button) {
+        const row = button.closest('.status-control');
+        const orderId = row.getAttribute('data-order-id');
+        const select = row.querySelector('select');
+        const newStatus = select.value;
+        const currentStatusText = select.options[select.selectedIndex].text; // Lấy text (ví dụ: Đang Giao)
+
+        if (!confirm(`Bạn có chắc chắn muốn thay đổi trạng thái ĐH #${orderId} thành "${currentStatusText}"?`)) {
+            return;
+        }
+
+        const url = `/orders/api/update-status/${orderId}?status=${newStatus}`;
+
+        fetch(url, { method: 'POST' })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw new Error(err.error || 'Cập nhật thất bại.'); });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Cập nhật lại badge trạng thái trong hàng chính
+                    const statusBadgeElement = document.querySelector(`#order-main-${orderId} td:nth-child(6) span.badge`);
+
+                    if (statusBadgeElement) {
+                        statusBadgeElement.textContent = currentStatusText;
+                        // Cập nhật màu sắc (Nếu admin-order-list sử dụng badge màu sắc)
+                        statusBadgeElement.className = 'badge'; // Reset classes
+                        statusBadgeElement.classList.add(getStatusClass(newStatus));
+                    }
+
+                    // Cập nhật lại giá trị trong select box
+                    select.value = newStatus;
+
+                    alert(`Trạng thái ĐH #${orderId} đã được cập nhật thành công!`);
+                }
+            })
+            .catch(error => {
+                alert(`Lỗi khi cập nhật trạng thái: ${error.message}`);
+                // Giữ lại giá trị cũ nếu thất bại (Tùy chọn)
+                // select.value = originalStatus;
+            });
+    }
+
+    // ⭐ HÀM GET STATUS CLASS (Để cập nhật màu sắc badge)
+    function getStatusClass(status) {
+        if (status === 'DA_HUY') return 'bg-danger';
+        if (status === 'DA_GIAO') return 'bg-success';
+        if (status === 'DA_NHAN') return 'bg-dark';
+        if (status === 'DANG_GIAO') return 'bg-warning text-dark';
+        return 'bg-primary'; // CHUA_NHAN
+    }
+
+
+    // =============================
+    // ⭐ LOGIC SỬA ĐƠN HÀNG (AJAX Modal) ⭐
+    // =============================
+
+    // ⭐ LOGIC CLIENT-SIDE TĂNG/GIẢM SỐ LƯỢNG (Từ edit-order-form.html)
+    function updateEditQty(button, delta) {
+        const input = button.closest('.input-group').querySelector('.edit-qty-input');
+        if (!input) return;
+
+        let val = parseInt(input.value || '0', 10);
+        // Lấy giới hạn MAX từ thuộc tính 'max' của input (Đã là tồn kho thực tế)
+        const maxQty = parseInt(input.getAttribute('max'), 10);
+        let newVal = val + delta;
+
+        if (newVal < 1) {
+            newVal = 1;
+        } else if (newVal > maxQty) {
+            alert("Số lượng sản phẩm không được vượt quá tồn kho hiện có: " + maxQty);
+            newVal = maxQty;
+        }
+
+        input.value = newVal;
+    }
+
+    // ⭐ LOGIC XÓA SẢN PHẨM KHỎI FORM (Xóa hàng DOM)
+    function removeOrderItem(button) {
+        if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này khỏi đơn hàng?')) {
+            const row = button.closest('.product-item-row');
+            if (row) {
+                row.remove();
+            }
+        }
+    }
+
+    // ⭐ LOGIC VALIDATE TRƯỚC KHI SUBMIT (Client-side check)
+    function validateEditForm() {
+        const productRows = document.querySelectorAll('#editOrderModal .product-item-row');
+        if (productRows.length === 0) {
+            alert('Đơn hàng không được trống. Vui lòng giữ lại ít nhất 1 sản phẩm hoặc hủy đơn hàng.');
+            return false;
+        }
+
+        let isValid = true;
+        productRows.forEach(row => {
+            const input = row.querySelector('.edit-qty-input');
+            const maxQty = parseInt(input.getAttribute('max'), 10);
+            const qty = parseInt(input.value, 10);
+
+            if (qty < 1 || qty > maxQty) {
+                alert('Số lượng không hợp lệ cho sản phẩm ' + row.querySelector('strong').textContent + '. Vui lòng kiểm tra tồn kho.');
+                isValid = false;
+            }
+        });
+
+        return isValid;
+    }
+
+    // =============================
+    // 🛠️ MỞ MODAL CHỈNH SỬA ĐƠN HÀNG (DÙNG AJAX)
+    // =============================
+    function openEditOrderModal(orderId){
+        // ⭐ Container Modal: Đảm bảo div này tồn tại trong user.html
+        const modalContainer = document.getElementById('editOrderModalContainer');
+        if (!modalContainer) return alert('Lỗi: Không tìm thấy container modal.');
+
+        // 1. Gửi yêu cầu AJAX để lấy form chỉnh sửa
+        fetch(`/orders/edit-form/${orderId}`)
+            .then(response => {
+                if (!response.ok) {
+                    // Nếu Controller trả về lỗi (ví dụ: 403 Forbidden nếu trạng thái không hợp lệ)
+                    return response.text().then(text => {
+                        // Cố gắng bắt thông báo lỗi cụ thể từ RuntimeException (nếu có)
+                        let errorMessage = 'Không thể tải form sửa đơn hàng.';
+
+                        // Đây là một cách đơn giản để đoán lỗi từ response
+                        if (text.includes("Chỉ có thể sửa đơn hàng")) {
+                            errorMessage = "Đơn hàng này không thể sửa được. Chỉ cho phép sửa khi trạng thái là Chờ xác nhận.";
+                        } else if (text.includes("Bạn không có quyền sửa đơn hàng")) {
+                            errorMessage = "Lỗi bảo mật: Bạn không có quyền sửa đơn hàng này.";
+                        }
+                        throw new Error(errorMessage);
+                    });
+                }
+                return response.text();
+            })
+            .then(html => {
+                // 2. Chèn nội dung form vào container
+                modalContainer.innerHTML = html;
+
+                // 3. Tìm phần tử Modal thực sự (có ID là #editOrderModal)
+                const actualModal = modalContainer.querySelector('#editOrderModal');
+
+                if (actualModal) {
+                    // 4. Khởi tạo đối tượng Modal Bootstrap và hiển thị
+                    const modalElement = new bootstrap.Modal(actualModal);
+                    modalElement.show();
+
+                    // 5. Dọn dẹp container sau khi modal đóng
+                    actualModal.addEventListener('hidden.bs.modal', function () {
+                        modalContainer.innerHTML = '';
+                    });
+                } else {
+                    throw new Error("Không tìm thấy phần tử modal trong nội dung tải về.");
+                }
+            })
+            .catch(error => {
+                console.error('Lỗi AJAX khi tải form sửa đơn hàng:', error);
+                // Hiển thị lỗi ra alert
+                alert(error.message);
+            });
+    }
+
+<!--Quản lý giỏ hàng-->
+ // ====================================================================
+// 🧮 CẬP NHẬT SỐ LƯỢNG GIỎ HÀNG (Sử dụng AJAX - KHÔNG RELOAD)
+// ====================================================================
+function changeQty(button, delta){
+    const qtyGroup = button.closest('[data-item-id]');
+    if(!qtyGroup) return;
+
+    const input = qtyGroup.querySelector('.qty-input');
+    let val = parseInt(input.value || '0', 10);
+    const maxQty = parseInt(input.getAttribute('data-max-qty'), 10);
+    const itemId = qtyGroup.getAttribute('data-item-id');
+
+    let newVal = Math.max(1, val + delta);
+
+    if (newVal > maxQty) {
+        alert("Số lượng sản phẩm không được vượt quá số lượng tối đa có thể mua: " + maxQty);
+        newVal = maxQty;
+    }
+
+    if (newVal === val || newVal < 1) return;
+
+    const oldVal = val;
+    input.value = newVal;
+
+    const updateUrl = `/cart/api/update/${itemId}`;
+    const formData = new URLSearchParams();
+    formData.append('quantity', newVal);
+
+    fetch(updateUrl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: formData
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.json();
+        } else {
+            return response.json().then(data => {
+                throw new Error(data.error || 'Lỗi cập nhật số lượng.');
+            });
+        }
+    })
+    .then(data => {
+        if(data.success) {
+            const formattedNewSubtotal = new Intl.NumberFormat('vi-VN').format(data.newSubtotal) + ' đ';
+            const row = qtyGroup.closest('.d-flex.gap-3');
+
+            // 1. Cập nhật Subtotal của Cart Item
+            const subtotalEl = row.querySelector('.fw-bold.fs-5.text-primary');
+            if(subtotalEl) {
+                subtotalEl.textContent = formattedNewSubtotal;
+                console.log('✅ Cập nhật subtotal:', formattedNewSubtotal);
+            }
+
+            // 2. Cập nhật Tổng tiền toàn bộ giỏ hàng
+            const totalEl = document.getElementById('totalAmount');
+            if(totalEl) {
+                const formattedTotal = new Intl.NumberFormat('vi-VN').format(data.totalCart) + ' đ';
+                totalEl.textContent = formattedTotal;
+                console.log('✅ Cập nhật tổng tiền:', formattedTotal);
+            } else {
+                console.error('❌ Không tìm thấy element #totalAmount');
+            }
+
+            console.log('✅ Cập nhật giỏ hàng thành công!');
+        }
+    })
+    .catch(error => {
+        console.error('❌ AJAX Error:', error);
+        input.value = oldVal;
+        alert(error.message);
+    });
+}
+
+// =============================
+// ❌ LOGIC XÁC NHẬN KHI XÓA
+// =============================
+document.addEventListener('DOMContentLoaded', () => {
+    document.body.addEventListener('click', function(e) {
+        const deleteButton = e.target.closest('a.btn-outline-danger');
+
+        if (deleteButton && deleteButton.getAttribute('href').includes('/cart/remove/')) {
+            e.preventDefault();
+
+            const row = deleteButton.closest('.d-flex.gap-3');
+            const productName = row ? row.querySelector('h6').textContent : 'sản phẩm này';
+
+            if (confirm("Bạn có chắc chắn muốn xóa sản phẩm \"" + productName + "\" khỏi giỏ hàng?")) {
+                window.location.href = deleteButton.getAttribute('href');
+            }
+        }
+    });
+
+    // Kiểm tra xem element totalAmount có tồn tại không
+    const totalEl = document.getElementById('totalAmount');
+    if(totalEl) {
+        console.log('✅ Element #totalAmount đã sẵn sàng');
+    } else {
+        console.error('❌ Không tìm thấy element #totalAmount khi tải trang');
+    }
+});
+
+// =============================
+// 💳 THANH TOÁN CHECKOUT
+// =============================
+function openCheckoutModal(){
+    const items = document.querySelectorAll('input[name="itemIds"]');
+
+    if(items.length === 0){
+        alert('Giỏ hàng trống. Vui lòng thêm sản phẩm trước khi thanh toán.');
+        return;
+    }
+
+    const method = confirm('Chọn OK để "KHI_GIAO_HÀNG", Hủy để "CHUYỂN_KHOẢN"') ? 'KHI_GIAO_HANG' : 'CHUYEN_KHOAN';
+    document.getElementById('checkoutPaymentMethod').value = method;
+
+    document.getElementById('checkoutForm').submit();
+}
+
+<!--Tổng quan ADMIN-->
+    // =============================
+    // 📊 BIỂU ĐỒ DOANH THU ADMIN
+    // =============================
+    (function drawAdminChart(){
+        const ctx = document.getElementById('adminRevenueChart');
+        if(!ctx) return;
+        let monthly = [];
+        try {
+            monthly = /*[[${monthlyRevenue}]]*/ [];
+            if (!Array.isArray(monthly)) monthly = [];
+        } catch(e){
+            monthly = [];
+        }
+        const labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const values = (typeof monthly !== 'undefined' && monthly.length>0) ? monthly : [0,0,0,0,0,0,0,0,0,0,0,0];
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Doanh thu',
+                    data: values,
+                    fill: true,
+                    tension: 0.3,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    })();
+
+<!--Quản lý sản phẩm ADMIN-->
+    // =============================
+    // ➕ MỞ MODAL THÊM CATEGORY (Mới)
+    // =============================
+    function openAddCategoryModal() {
+        const modalContainer = document.getElementById('addProductModalContainer'); // Tái sử dụng container hoặc tạo mới
+        fetch('/admin/categories/add-form') // Endpoint mới
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.text();
+            })
+            .then(html => {
+                modalContainer.innerHTML = html;
+                const actualModal = modalContainer.querySelector('.modal');
+                if (actualModal) {
+                    const modalElement = new bootstrap.Modal(actualModal);
+                    modalElement.show();
+                } else {
+                    console.error("Lỗi: Không tìm thấy phần tử .modal trong nội dung tải về.");
+                }
+            })
+            .catch(error => {
+                console.error("Lỗi khi tải form thêm thể loại:", error);
+                alert("Lỗi: Không thể tải form thêm thể loại. Vui lòng kiểm tra console.");
+            });
+    }
+
+    // =============================
+    // ✏️ MỞ MODAL CHỈNH SỬA CATEGORY
+    // =============================
+    function openEditCategoryModal(editUrl) {
+        const modalContainer = document.getElementById('addProductModalContainer'); // Tái sử dụng container
+        fetch(editUrl)
+            .then(response => response.text())
+            .then(html => {
+                modalContainer.innerHTML = html;
+                const actualModal = modalContainer.querySelector('.modal');
+                if (actualModal) {
+                    const modalElement = new bootstrap.Modal(actualModal);
+                    modalElement.show();
+                } else {
+                    console.error("Lỗi: Không tìm thấy phần tử .modal trong nội dung tải về.");
+                }
+            })
+            .catch(error => {
+                console.error("Lỗi khi tải form sửa thể loại:", error);
+            });
+    }
+
+    // =============================
+    // ➕ MỞ MODAL THÊM SẢN PHẨM
+    // =============================
+    function openAddProductModal(addUrl) {
+        const modalContainer = document.getElementById('addProductModalContainer');
+        if (!modalContainer) {
+            console.error('Không tìm thấy #addProductModalContainer');
+            return;
+        }
+        fetch(addUrl)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.text();
+            })
+            .then(html => {
+                modalContainer.innerHTML = html;
+                const actualModal = modalContainer.querySelector('.modal');
+
+                if (actualModal) {
+                    const modalElement = new bootstrap.Modal(actualModal);
+                    modalElement.show();
+                } else {
+                    console.error("Lỗi: Không tìm thấy phần tử .modal trong nội dung tải về.");
+                }
+            })
+            .catch(error => {
+                console.error("Lỗi khi tải form thêm sản phẩm:", error);
+                alert("Lỗi: Không thể tải form thêm sản phẩm. Vui lòng kiểm tra console.");
+            });
+    }
+
+    // =============================
+    // 🔗 GẮN SỰ KIỆN CLICK CHO NÚT SỬA (trong admin-product-list)
+    // =============================
+    document.addEventListener('DOMContentLoaded', () => {
+        // Tìm section quản lý sản phẩm
+        const adminProductsSection = document.getElementById('admin-products');
+        if (adminProductsSection) {
+            // Gắn sự kiện lắng nghe cho toàn bộ section để bắt các nút 'Sửa' (delegate event)
+            adminProductsSection.addEventListener('click', (e) => {
+                // Kiểm tra xem phần tử được click có phải là nút 'Sửa' (btn-outline-primary) không
+                const editButton = e.target.closest('a.btn-outline-primary');
+
+                // Kiểm tra xem nút 'Sửa' có tồn tại và text là 'Sửa' (để loại trừ nút khác)
+                if (editButton && editButton.textContent.trim() === 'Sửa') {
+                    e.preventDefault(); // Ngăn chặn hành vi chuyển trang mặc định
+                    const editUrl = editButton.getAttribute('href');
+                    openEditProductModal(editUrl);
+                }
+            });
+        }
+    });
+
+    // =============================
+    // ✏️ MỞ MODAL CHỈNH SỬA SẢN PHẨM
+    // =============================
+    function openEditProductModal(editUrl) {
+        // 1. Lấy container modal
+        const modalContainer = document.getElementById('editProductModalContainer');
+        if (!modalContainer) {
+            console.error('Không tìm thấy #editProductModalContainer');
+            return;
+        }
+        // 2. Tải nội dung form từ server
+        fetch(editUrl)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.text();
+            })
+            .then(html => {
+                // 3. Chèn nội dung form đã load vào Modal Container
+                modalContainer.innerHTML = html;
+
+                // 4. Tìm phần tử Modal thực sự (là phần tử con đầu tiên được chèn, phải có class .modal)
+                const actualModal = modalContainer.querySelector('.modal');
+
+                if (actualModal) {
+                    // 5. Khởi tạo đối tượng Modal Bootstrap và gọi show
+                    const modalElement = new bootstrap.Modal(actualModal);
+                    modalElement.show();
+                } else {
+                    console.error("Lỗi: Không tìm thấy phần tử .modal trong nội dung tải về.");
+                }
+            })
+            .catch(error => {
+                console.error("Lỗi khi tải form chỉnh sửa:", error);
+                alert("Lỗi: Không thể tải form chỉnh sửa sản phẩm. Vui lòng kiểm tra console.");
+            });
+    }
+</script>
+
+</body>
+</html>
